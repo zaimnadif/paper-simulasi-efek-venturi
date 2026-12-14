@@ -1,0 +1,578 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+
+\graphicspath{{../output/}{./}}
+
+\renewcommand{\abstractname}{Ringkasan}
+\renewcommand{\IEEEkeywordsname}{Index Terms}
+\renewcommand{\tablename}{Tabel}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\refname}{PUSTAKA}
+
+\begin{document}
+
+\title{Analisis Teoretis dan Simulasi Numerik Efek Venturi pada Aliran Fluida Menggunakan Python}
+
+\author{
+\IEEEauthorblockN{Zaim Nazhif Ibadurrahman}
+\IEEEauthorblockA{
+NRP: 2042261089\\
+Departemen Teknik Instrumentasi\\
+Institut Teknologi Sepuluh Nopember\\
+Surabaya, Indonesia\\
+ORCID: 0009-0006-4727-7295}
+}
+
+\maketitle
+
+\begin{abstract}
+Efek Venturi merupakan fenomena mekanika fluida yang ditandai dengan peningkatan kecepatan dan penurunan tekanan statis ketika fluida melewati bagian saluran yang memiliki luas penampang lebih kecil. Penelitian ini bertujuan menganalisis hubungan antara diameter pipa, kecepatan aliran, dan perbedaan tekanan melalui pendekatan matematis serta simulasi numerik. Analisis didasarkan pada persamaan kontinuitas dan prinsip Bernoulli dengan asumsi fluida tidak termampatkan, aliran tunak, dan pipa horizontal. Simulasi dilakukan menggunakan Python dengan mempertahankan debit aliran konstan dan memvariasikan diameter leher pipa. Hasil perhitungan menunjukkan bahwa kecepatan fluida meningkat dari 0,3979 m/s pada bagian inlet menjadi 1,5915 m/s pada bagian leher. Perbedaan tekanan ideal yang diperoleh adalah sekitar 1187,36 Pa. Hasil simulasi memperlihatkan bahwa semakin kecil diameter leher pipa, semakin tinggi kecepatan aliran dan semakin besar perbedaan tekanan yang dihasilkan. Hasil tersebut menunjukkan kesesuaian perilaku aliran dengan teori kontinuitas dan Bernoulli pada kondisi ideal.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Efek Venturi, mekanika fluida, persamaan kontinuitas, persamaan Bernoulli, simulasi numerik, Python.
+\end{IEEEkeywords}
+
+\section{PENDAHULUAN}
+
+Mekanika fluida merupakan cabang ilmu fisika yang mempelajari perilaku fluida dalam keadaan diam maupun bergerak. Kajian mekanika fluida memiliki peranan penting dalam berbagai bidang teknik, seperti sistem perpipaan, pembangkit energi, industri pengolahan, sistem transportasi fluida, dan instrumentasi pengukuran aliran. Pemahaman terhadap karakteristik aliran diperlukan untuk merancang sistem yang mampu mengalirkan fluida secara efektif dan sesuai dengan kebutuhan operasional \cite{white,munson}.
+
+Salah satu fenomena penting dalam mekanika fluida adalah efek Venturi. Efek ini terjadi ketika fluida mengalir melalui saluran yang mengalami penyempitan luas penampang. Ketika fluida memasuki bagian yang lebih sempit, kecepatannya meningkat untuk mempertahankan debit aliran. Peningkatan kecepatan tersebut diikuti oleh penurunan tekanan statis sebagaimana dijelaskan melalui prinsip Bernoulli.
+
+Prinsip kerja efek Venturi banyak dimanfaatkan dalam bidang teknik. Salah satu penerapannya adalah alat ukur debit tipe Venturi meter, yaitu perangkat yang memanfaatkan perbedaan tekanan antara bagian saluran yang lebih besar dan bagian leher untuk memperkirakan laju aliran fluida. Selain itu, prinsip serupa dapat ditemukan pada sistem pencampuran fluida, alat penyemprot, dan berbagai sistem pengendalian aliran \cite{fox}.
+
+Hubungan antara luas penampang dan kecepatan aliran dapat dijelaskan menggunakan persamaan kontinuitas, sedangkan hubungan antara kecepatan dan tekanan dijelaskan melalui persamaan Bernoulli. Kedua prinsip tersebut menjadi dasar untuk memahami perubahan karakteristik fluida ketika melewati saluran dengan geometri berbeda.
+
+Analisis efek Venturi dapat dilakukan melalui eksperimen maupun pendekatan matematis dan numerik. Pendekatan numerik memberikan kesempatan untuk mengamati perubahan karakteristik aliran dengan memvariasikan parameter tertentu tanpa harus membangun perangkat fisik. Dengan demikian, simulasi dapat digunakan sebagai sarana untuk memahami hubungan antarvariabel serta mengevaluasi perilaku sistem berdasarkan model matematis.
+
+Penelitian sebelumnya juga telah menggunakan pendekatan numerik untuk menganalisis karakteristik aliran dan koefisien debit pada tabung Venturi \cite{tukimin,hutagalung,tolentino}.
+
+Penelitian ini berfokus pada analisis teoretis dan simulasi numerik efek Venturi menggunakan Python. Parameter yang diamati meliputi luas penampang, kecepatan aliran, dan perbedaan tekanan antara bagian inlet dan leher pipa. Diameter inlet dan debit aliran dipertahankan konstan, sedangkan diameter leher divariasikan untuk mengetahui pengaruh perubahan geometri terhadap karakteristik aliran fluida.
+
+Tujuan penelitian ini adalah:
+\begin{enumerate}
+    \item Menjelaskan prinsip kerja efek Venturi berdasarkan persamaan kontinuitas dan Bernoulli.
+    \item Menghitung perubahan kecepatan dan tekanan pada dua penampang pipa.
+    \item Menganalisis pengaruh variasi diameter leher terhadap kecepatan dan perbedaan tekanan.
+    \item Menggambarkan hubungan antarparameter melalui simulasi numerik menggunakan Python.
+\end{enumerate}
+
+\section{DASAR TEORI}
+
+\subsection{Karakteristik Aliran Fluida}
+
+Fluida merupakan zat yang dapat mengalami deformasi secara terus-menerus ketika diberikan tegangan geser. Fluida dapat berupa zat cair maupun gas. Dalam analisis aliran di dalam pipa, beberapa karakteristik yang umum digunakan adalah massa jenis, tekanan, kecepatan, dan debit aliran.
+
+Massa jenis merupakan perbandingan antara massa fluida dengan volumenya. Massa jenis air dalam kondisi umum dapat diasumsikan sebesar $1000\text{ kg/m}^3$. Tekanan merupakan gaya yang bekerja pada setiap satuan luas permukaan, sedangkan kecepatan menunjukkan perpindahan fluida dalam satuan waktu.
+
+Karakteristik tersebut saling berkaitan dalam menentukan perilaku aliran. Perubahan geometri saluran dapat menyebabkan perubahan kecepatan dan tekanan, terutama pada sistem yang memiliki luas penampang berbeda.
+
+\subsection{Persamaan Kontinuitas}
+
+Persamaan kontinuitas didasarkan pada hukum kekekalan massa. Hukum tersebut menyatakan bahwa massa fluida yang masuk ke dalam suatu sistem harus sama dengan massa fluida yang keluar apabila tidak terjadi akumulasi massa.
+
+Untuk fluida tidak termampatkan dengan aliran tunak, debit pada setiap penampang pipa memiliki nilai yang sama. Persamaan kontinuitas dinyatakan sebagai:
+\begin{equation}
+A_1 v_1 = A_2 v_2
+\end{equation}
+dengan:
+\begin{itemize}
+    \item $A_1$ dan $A_2$ adalah luas penampang pipa ($\text{m}^2$).
+    \item $v_1$ dan $v_2$ adalah kecepatan fluida (m/s).
+\end{itemize}
+Persamaan tersebut menunjukkan bahwa luas penampang berbanding terbalik dengan kecepatan aliran ketika debit dipertahankan konstan. Dengan kata lain, semakin kecil luas penampang, semakin tinggi kecepatan fluida yang mengalir.
+
+Untuk pipa dengan penampang berbentuk lingkaran, luas penampang dapat dihitung menggunakan:
+\begin{equation}
+A = \frac{\pi D^2}{4}
+\end{equation}
+dengan $D$ merupakan diameter bagian dalam pipa.
+
+\subsection{Persamaan Bernoulli}
+
+Persamaan Bernoulli menjelaskan hubungan antara tekanan, energi kinetik, dan energi potensial pada fluida yang mengalir. Persamaan ini didasarkan pada prinsip kekekalan energi mekanik sepanjang garis arus.
+
+Persamaan Bernoulli dinyatakan sebagai:
+\begin{equation}
+P_1 + \frac{1}{2}\rho v_1^2 + \rho g h_1 = P_2 + \frac{1}{2}\rho v_2^2 + \rho g h_2
+\end{equation}
+dengan:
+\begin{itemize}
+    \item $P$ adalah tekanan fluida (Pa).
+    \item $\rho$ adalah massa jenis fluida ($\text{kg/m}^3$).
+    \item $v$ adalah kecepatan fluida (m/s).
+    \item $g$ adalah percepatan gravitasi ($\text{m/s}^2$).
+    \item $h$ adalah ketinggian fluida (m).
+\end{itemize}
+Pada pipa horizontal, ketinggian kedua penampang dianggap sama sehingga komponen energi potensial dapat dihilangkan. Persamaan Bernoulli kemudian menjadi:
+\begin{equation}
+P_1 + \frac{1}{2}\rho v_1^2 = P_2 + \frac{1}{2}\rho v_2^2
+\end{equation}
+Dengan demikian, perbedaan tekanan antara inlet dan leher pipa adalah:
+\begin{equation}
+\Delta P = P_1 - P_2 = \frac{1}{2}\rho(v_2^2 - v_1^2)
+\end{equation}
+Persamaan tersebut menunjukkan bahwa peningkatan kecepatan fluida akan menyebabkan penurunan tekanan statis pada kondisi ideal.
+
+\subsection{Hubungan Kecepatan dan Perbedaan Tekanan}
+
+Persamaan kontinuitas dan Bernoulli dapat digabungkan untuk menjelaskan hubungan antara kecepatan dan perbedaan tekanan pada pipa Venturi.
+
+Dari persamaan kontinuitas diperoleh:
+\begin{equation}
+v_1 = \frac{A_2}{A_1}v_2
+\end{equation}
+Persamaan tersebut kemudian disubstitusikan ke dalam persamaan Bernoulli sehingga diperoleh:
+\begin{equation}
+\Delta P = \frac{1}{2}\rho v_2^2 \left[1 - \left(\frac{A_2}{A_1}\right)^2\right]
+\end{equation}
+Kecepatan pada bagian leher dapat dinyatakan sebagai:
+\begin{equation}
+v_2 = \sqrt{\frac{2\Delta P}{\rho [1 - (A_2/A_1)^2]}}
+\end{equation}
+Persamaan ini menunjukkan bahwa kecepatan pada leher pipa dipengaruhi oleh perbedaan tekanan dan perbandingan luas penampang.
+
+\subsection{Debit Aliran}
+
+Debit merupakan volume fluida yang melewati suatu penampang setiap satuan waktu. Debit dapat dihitung menggunakan persamaan:
+\begin{equation}
+Q = Av
+\end{equation}
+dengan:
+\begin{itemize}
+    \item $Q$ adalah debit fluida ($\text{m}^3$/s).
+    \item $A$ adalah luas penampang ($\text{m}^2$).
+    \item $v$ adalah kecepatan fluida (m/s).
+\end{itemize}
+Pada sistem dengan fluida tidak termampatkan dan aliran tunak, nilai debit dianggap tetap di sepanjang saluran. Oleh karena itu, perubahan luas penampang akan diikuti perubahan kecepatan aliran.
+
+\subsection{Prinsip Kerja Efek Venturi}
+
+Efek Venturi merupakan konsekuensi dari hubungan antara persamaan kontinuitas dan Bernoulli. Ketika fluida bergerak dari bagian pipa yang lebih besar menuju bagian yang lebih sempit, luas penampang aliran berkurang. Kondisi ini menyebabkan kecepatan fluida meningkat agar debit tetap terjaga.
+
+Peningkatan kecepatan pada bagian leher menyebabkan tekanan statis mengalami penurunan. Ketika fluida kembali melewati bagian pipa yang lebih besar, kecepatannya menurun dan tekanan statisnya meningkat kembali pada model ideal.
+
+Dengan demikian, efek Venturi memperlihatkan hubungan yang saling berkaitan antara geometri saluran, kecepatan, dan tekanan fluida.
+
+\section{METODOLOGI SIMULASI}
+
+\subsection{Deskripsi Sistem}
+
+Sistem yang dianalisis merupakan aliran air melalui pipa Venturi yang memiliki dua bagian utama, yaitu bagian inlet dan bagian leher pipa. Bagian inlet memiliki diameter lebih besar dibandingkan bagian leher.
+
+Secara sederhana, sistem dapat dijelaskan melalui urutan aliran berikut:
+\[
+\text{Inlet} \rightarrow \text{Penyempitan} \rightarrow \text{Leher} \rightarrow \text{Pelebaran}
+\]
+Pada bagian inlet, fluida memiliki kecepatan yang relatif lebih rendah dan tekanan statis yang lebih tinggi. Ketika memasuki bagian leher, luas penampang menjadi lebih kecil sehingga kecepatan meningkat dan tekanan statis menurun.
+
+Analisis dilakukan secara teoretis dan numerik tanpa pengukuran eksperimen secara langsung. Perhitungan menggunakan persamaan kontinuitas dan Bernoulli, sedangkan simulasi numerik dilakukan menggunakan Python.
+
+\subsection{Parameter Simulasi}
+
+Parameter yang digunakan dalam simulasi ditunjukkan pada Tabel I.
+
+\begin{table}[t]
+\centering
+\caption{PARAMETER SIMULASI}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Parameter & Nilai & Satuan \\
+\midrule
+Massa jenis air ($\rho$) & 1000 & $\text{kg/m}^3$ \\
+Diameter inlet ($D_1$) & 0,04 & m \\
+Diameter leher ($D_2$) & 0,02 & m \\
+Debit ($Q$) & 0,0005 & $\text{m}^3$/s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nilai pada tabel merupakan asumsi parameter untuk keperluan simulasi, bukan hasil pengukuran eksperimen. Massa jenis air ditetapkan sebesar $1000\text{ kg/m}^3$, sedangkan diameter inlet ditetapkan sebesar $0{,}04\text{ m}$.
+
+Debit aliran dipertahankan sebesar $0{,}0005\text{ m}^3\text{/s}$. Diameter leher awal sebesar $0{,}02\text{ m}$ digunakan untuk perhitungan utama, sedangkan variasi diameter dilakukan dalam rentang $0{,}01\text{ m}$ hingga $0{,}035\text{ m}$.
+
+\subsection{Asumsi Model}
+
+Untuk menyederhanakan proses analisis, model menggunakan beberapa asumsi berikut:
+\begin{enumerate}
+    \item Fluida yang mengalir adalah air dengan massa jenis konstan.
+    \item Fluida dianggap tidak termampatkan.
+    \item Aliran dianggap tunak sehingga parameter aliran tidak berubah terhadap waktu.
+    \item Pipa dianggap horizontal sehingga perbedaan ketinggian diabaikan.
+    \item Pengaruh viskositas dan gesekan dinding tidak diperhitungkan.
+    \item Kehilangan energi akibat turbulensi dan perubahan geometri aktual diabaikan.
+\end{enumerate}
+Asumsi tersebut digunakan agar hubungan antara luas penampang, kecepatan, dan tekanan dapat dianalisis menggunakan persamaan kontinuitas dan Bernoulli dalam bentuk ideal.
+
+\subsection{Tahapan Perhitungan}
+
+Tahapan analisis dilakukan secara berurutan. Pertama, luas penampang inlet dan leher dihitung menggunakan diameter pipa. Kedua, kecepatan aliran pada setiap penampang dihitung berdasarkan nilai debit yang telah ditentukan.
+
+Ketiga, perbedaan tekanan antara kedua penampang dihitung menggunakan persamaan Bernoulli. Keempat, nilai diameter leher divariasikan untuk mengetahui perubahan kecepatan dan perbedaan tekanan. Terakhir, hasil perhitungan ditampilkan dalam bentuk grafik menggunakan Python.
+
+\subsection{Metode Simulasi Numerik}
+
+Simulasi numerik dilakukan menggunakan bahasa pemrograman Python dengan bantuan pustaka NumPy dan Matplotlib. NumPy digunakan untuk melakukan perhitungan numerik pada variasi diameter, sedangkan Matplotlib digunakan untuk menampilkan hubungan antarvariabel dalam bentuk grafik.
+
+Diameter inlet, massa jenis air, dan debit aliran dipertahankan konstan. Diameter leher divariasikan menggunakan fungsi \texttt{linspace} dengan 100 titik data dalam rentang $0{,}01\text{ m}$ hingga $0{,}035\text{ m}$.
+
+Kecepatan pada bagian inlet dihitung menggunakan:
+\begin{equation}
+v_1 = \frac{Q}{A_1}
+\end{equation}
+Kecepatan pada bagian leher dihitung menggunakan:
+\begin{equation}
+v_2 = \frac{Q}{A_2}
+\end{equation}
+Selanjutnya, perbedaan tekanan dihitung untuk setiap variasi diameter menggunakan:
+\begin{equation}
+\Delta P = \frac{1}{2}\rho(v_2^2 - v_1^2)
+\end{equation}
+Hasil perhitungan kemudian digunakan untuk menghasilkan dua grafik, yaitu hubungan diameter leher terhadap kecepatan dan hubungan diameter leher terhadap perbedaan tekanan.
+
+\section{HASIL PERHITUNGAN DAN SIMULASI}
+
+\subsection{Perhitungan Luas Penampang}
+
+Berdasarkan parameter simulasi, luas penampang inlet dihitung menggunakan:
+\begin{equation}
+A_1 = \frac{\pi(0{,}04)^2}{4}
+\end{equation}
+\begin{equation}
+A_1 = 1{,}2566 \times 10^{-3}\text{ m}^2
+\end{equation}
+Luas penampang leher pipa adalah:
+\begin{equation}
+A_2 = \frac{\pi(0{,}02)^2}{4}
+\end{equation}
+\begin{equation}
+A_2 = 3{,}1416 \times 10^{-4}\text{ m}^2
+\end{equation}
+Hasil tersebut menunjukkan bahwa luas penampang leher adalah seperempat dari luas penampang inlet. Kondisi ini terjadi karena diameter leher merupakan setengah dari diameter inlet, sedangkan luas penampang lingkaran sebanding dengan kuadrat diameternya.
+
+\subsection{Perhitungan Kecepatan Aliran}
+
+Kecepatan fluida pada bagian inlet dihitung menggunakan persamaan debit:
+\begin{equation}
+v_1 = \frac{0{,}0005}{1{,}2566 \times 10^{-3}}
+\end{equation}
+\begin{equation}
+v_1 = 0{,}3979\text{ m/s}
+\end{equation}
+Kecepatan fluida pada bagian leher pipa adalah:
+\begin{equation}
+v_2 = \frac{0{,}0005}{3{,}1416 \times 10^{-4}}
+\end{equation}
+\begin{equation}
+v_2 = 1{,}5915\text{ m/s}
+\end{equation}
+Berdasarkan hasil perhitungan tersebut, kecepatan fluida pada bagian leher meningkat sekitar empat kali dibandingkan kecepatan pada bagian inlet. Hal ini sesuai dengan perbandingan luas penampang yang menunjukkan bahwa luas leher adalah seperempat luas inlet.
+
+\subsection{Perhitungan Perbedaan Tekanan}
+
+Perbedaan tekanan antara inlet dan leher pipa dihitung menggunakan persamaan Bernoulli:
+\begin{equation}
+\Delta P = \frac{1}{2}(1000)\left(1{,}5915494309^2 - 0{,}3978873577^2\right)
+\end{equation}
+\begin{equation}
+\Delta P \approx 1187{,}36\text{ Pa}
+\end{equation}
+Nilai tersebut merupakan perbedaan tekanan ideal antara bagian inlet dan leher pipa berdasarkan parameter simulasi. Tanda positif menunjukkan bahwa tekanan pada inlet lebih tinggi daripada tekanan pada bagian leher.
+
+\subsection{Tabel Hasil Perhitungan}
+
+Hasil perhitungan teoretis untuk kedua penampang ditampilkan pada Tabel II.
+
+\begin{table}[t]
+\centering
+\caption{HASIL PERHITUNGAN TEORETIS}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Besaran & Inlet & Leher \\
+\midrule
+Diameter (m) & 0,04 & 0,02 \\
+Luas ($\text{m}^2$) & 0,001257 & 0,000314 \\
+Kecepatan (m/s) & 0,3979 & 1,5915 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Berdasarkan tabel tersebut, penyempitan penampang menghasilkan peningkatan kecepatan fluida. Peningkatan kecepatan tersebut berhubungan dengan penurunan tekanan statis pada bagian leher sebagaimana dijelaskan oleh prinsip Bernoulli.
+
+\subsection{Hasil Variasi Diameter Leher}
+
+Selain perhitungan pada diameter leher $0{,}02\text{ m}$, simulasi dilakukan dengan beberapa variasi diameter untuk mengamati kecenderungan perubahan karakteristik aliran.
+
+Tabel III menunjukkan beberapa titik hasil perhitungan dari rentang variasi diameter yang digunakan dalam program Python.
+
+\begin{table}[t]
+\centering
+\caption{HASIL VARIASI DIAMETER LEHER}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Diameter (m) & Kecepatan (m/s) & $\Delta P$ (Pa) \\
+\midrule
+0,010 & 6,3662 & 20185,08 \\
+0,015 & 2,8294 & 3923,66 \\
+0,020 & 1,5915 & 1187,36 \\
+0,025 & 1,0186 & 439,61 \\
+0,030 & 0,7074 & 171,02 \\
+0,035 & 0,5197 & 55,88 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tabel tersebut memperlihatkan bahwa peningkatan diameter leher menyebabkan kecepatan fluida dan perbedaan tekanan menjadi lebih kecil. Sebaliknya, semakin kecil diameter leher, semakin tinggi kecepatan aliran dan semakin besar perbedaan tekanan yang dihasilkan.
+
+\section{ANALISIS DAN PEMBAHASAN}
+
+\subsection{Pengaruh Luas Penampang terhadap Kecepatan}
+
+Berdasarkan hasil perhitungan, luas penampang leher pipa lebih kecil dibandingkan luas penampang inlet. Luas penampang inlet sebesar $1{,}2566 \times 10^{-3}\text{ m}^2$, sedangkan luas penampang leher sebesar $3{,}1416 \times 10^{-4}\text{ m}^2$.
+
+Akibat penyempitan tersebut, kecepatan fluida pada bagian leher meningkat. Kecepatan fluida pada bagian inlet sebesar $0{,}3979\text{ m/s}$, sedangkan pada bagian leher mencapai $1{,}5915\text{ m/s}$.
+
+Hasil tersebut sesuai dengan persamaan kontinuitas yang menyatakan bahwa kecepatan fluida meningkat ketika luas penampang aliran mengecil pada debit yang tetap. Perbandingan luas penampang sebesar 1:4 menghasilkan perbandingan kecepatan sebesar 4:1 antara bagian leher dan inlet.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{gambar1_kecepatan_vs_diameter.png}
+\caption{Hubungan diameter leher pipa terhadap kecepatan fluida.}
+\end{figure}
+
+Gambar 1 menunjukkan bahwa semakin kecil diameter leher pipa, semakin besar kecepatan fluida. Hubungan tersebut bersifat tidak linear karena luas penampang pipa bergantung pada kuadrat diameter.
+
+Pada diameter yang lebih kecil, perubahan diameter menghasilkan perubahan luas penampang yang cukup besar secara relatif. Hal tersebut menyebabkan kecepatan meningkat secara signifikan ketika diameter leher semakin diperkecil.
+
+\subsection{Pengaruh Kecepatan terhadap Tekanan}
+
+Berdasarkan prinsip Bernoulli, peningkatan kecepatan fluida menyebabkan penurunan tekanan statis pada kondisi aliran ideal. Pada sistem yang dianalisis, tekanan pada bagian leher lebih rendah dibandingkan tekanan pada bagian inlet.
+
+Perbedaan tekanan yang diperoleh dari perhitungan adalah sekitar $1187{,}36\text{ Pa}$. Nilai tersebut menunjukkan bahwa penyempitan penampang menyebabkan peningkatan energi kinetik fluida yang diikuti penurunan tekanan statis.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{gambar2_tekanan_vs_diameter.png}
+\caption{Hubungan diameter leher pipa terhadap perbedaan tekanan.}
+\end{figure}
+
+Gambar 2 menunjukkan bahwa semakin kecil diameter leher pipa, semakin besar perbedaan tekanan antara bagian inlet dan leher. Pola tersebut sesuai dengan persamaan Bernoulli karena peningkatan kecepatan menyebabkan penurunan tekanan statis.
+
+Perbedaan tekanan yang semakin besar pada diameter yang lebih kecil menunjukkan bahwa perubahan geometri saluran memiliki pengaruh terhadap distribusi energi mekanik fluida. Dengan demikian, tekanan dapat digunakan sebagai salah satu parameter untuk mengamati karakteristik aliran pada sistem Venturi.
+
+\subsection{Analisis Hubungan Diameter, Kecepatan, dan Tekanan}
+
+Hasil simulasi menunjukkan adanya hubungan yang saling berkaitan antara diameter leher, kecepatan, dan perbedaan tekanan. Ketika diameter leher diperkecil, luas penampang mengalami penurunan. Pada kondisi debit konstan, penurunan luas penampang menyebabkan kecepatan fluida meningkat.
+
+Peningkatan kecepatan tersebut selanjutnya menghasilkan perbedaan tekanan yang lebih besar antara inlet dan leher. Sebaliknya, ketika diameter leher diperbesar, luas penampang meningkat sehingga kecepatan aliran menurun dan perbedaan tekanan menjadi lebih kecil.
+
+Hubungan tersebut dapat dipahami melalui dua prinsip utama. Persamaan kontinuitas menjelaskan hubungan antara luas penampang dan kecepatan, sedangkan persamaan Bernoulli menjelaskan hubungan antara kecepatan dan tekanan. Kedua persamaan tersebut saling melengkapi dalam menjelaskan fenomena Venturi.
+
+Hasil variasi diameter pada Tabel III juga memperlihatkan bahwa perubahan diameter tidak menghasilkan perubahan kecepatan dan tekanan secara linear. Hal ini disebabkan oleh hubungan kuadrat antara diameter dan luas penampang serta hubungan kuadrat antara kecepatan dan tekanan dalam persamaan Bernoulli.
+
+\subsection{Evaluasi Konsistensi Hasil Simulasi}
+
+Konsistensi hasil simulasi dapat dievaluasi dengan membandingkan nilai debit pada kedua penampang. Berdasarkan hasil perhitungan, debit pada inlet adalah:
+\begin{equation}
+Q_1 = A_1 v_1
+\end{equation}
+\begin{equation}
+Q_1 \approx 0{,}0005\text{ m}^3\text{/s}
+\end{equation}
+Sementara itu, debit pada leher adalah:
+\begin{equation}
+Q_2 = A_2 v_2
+\end{equation}
+\begin{equation}
+Q_2 \approx 0{,}0005\text{ m}^3\text{/s}
+\end{equation}
+Hasil tersebut menunjukkan bahwa debit pada kedua penampang memiliki nilai yang sama sesuai dengan hukum kekekalan massa. Dengan demikian, hasil perhitungan kecepatan telah memenuhi persamaan kontinuitas.
+
+Selain itu, hubungan antara kecepatan dan perbedaan tekanan juga mengikuti persamaan Bernoulli yang digunakan dalam model. Evaluasi ini merupakan pemeriksaan konsistensi matematis terhadap model simulasi, bukan perbandingan dengan data eksperimen atau pengukuran fisik.
+
+\subsection{Penerapan Efek Venturi dalam Bidang Teknik}
+
+Prinsip efek Venturi memiliki berbagai penerapan dalam bidang teknik. Salah satu penerapan yang umum adalah Venturi meter, yaitu alat yang digunakan untuk memperkirakan debit fluida berdasarkan perbedaan tekanan pada dua bagian saluran.
+
+Pada alat tersebut, fluida melewati bagian pipa yang mengalami penyempitan sehingga kecepatannya meningkat. Perubahan kecepatan menghasilkan perbedaan tekanan antara bagian sebelum penyempitan dan bagian leher. Perbedaan tekanan tersebut kemudian digunakan sebagai dasar untuk menentukan debit aliran.
+
+Selain itu, prinsip Venturi juga digunakan pada sistem penyemprot dan pencampur fluida. Perubahan tekanan pada bagian yang menyempit dapat dimanfaatkan untuk membantu proses pengisapan atau pencampuran fluida lain.
+
+Dalam bidang instrumentasi, pemahaman terhadap hubungan tekanan dan kecepatan penting untuk pengembangan sistem pengukuran aliran. Sensor tekanan dapat digunakan untuk mendeteksi perbedaan tekanan pada dua titik pengukuran, kemudian data tersebut diolah untuk memperkirakan karakteristik aliran.
+
+\subsection{Penurunan Model Matematis Berdasarkan Diameter Leher}
+
+Hubungan antara diameter leher, kecepatan aliran, dan perbedaan tekanan dapat dianalisis lebih lanjut dengan menggabungkan persamaan kontinuitas dan Bernoulli. Untuk penampang berbentuk lingkaran, luas penampang dinyatakan sebagai:
+\begin{equation}
+A = \frac{\pi D^2}{4}
+\end{equation}
+Dengan mempertahankan debit aliran konstan, persamaan kontinuitas menghasilkan hubungan:
+\begin{equation}
+v = \frac{Q}{A} = \frac{4Q}{\pi D^2}
+\end{equation}
+Persamaan tersebut menunjukkan bahwa kecepatan aliran berbanding terbalik dengan kuadrat diameter pipa. Dengan demikian, perubahan diameter leher memberikan pengaruh yang signifikan terhadap kecepatan fluida.
+
+Untuk bagian inlet dan leher, hubungan kecepatannya dapat dituliskan sebagai:
+\begin{equation}
+v_1 = \frac{4Q}{\pi D_1^2}
+\end{equation}
+\begin{equation}
+v_2 = \frac{4Q}{\pi D_2^2}
+\end{equation}
+Selanjutnya, persamaan tersebut disubstitusikan ke dalam persamaan Bernoulli untuk memperoleh hubungan perbedaan tekanan terhadap diameter:
+\begin{equation}
+\Delta P = \frac{8\rho Q^2}{\pi^2}\left(\frac{1}{D_2^4} - \frac{1}{D_1^4}\right)
+\end{equation}
+Persamaan tersebut berlaku untuk model ideal dengan asumsi aliran tunak, fluida tidak termampatkan, pipa horizontal, dan tidak terdapat kehilangan energi. Berdasarkan persamaan tersebut, perbedaan tekanan memiliki ketergantungan terhadap pangkat empat diameter leher.
+
+Hal ini menjelaskan mengapa perubahan diameter yang relatif kecil dapat menghasilkan perubahan tekanan yang cukup besar. Ketika diameter leher diperkecil, nilai suku $1/D_2^4$ meningkat sehingga perbedaan tekanan antara inlet dan leher juga meningkat.
+
+\subsection{Analisis Sensitivitas Diameter terhadap Kecepatan dan Tekanan}
+
+Analisis sensitivitas digunakan untuk mengetahui seberapa besar perubahan suatu keluaran akibat perubahan parameter masukan. Dalam penelitian ini, diameter leher merupakan parameter yang divariasikan, sedangkan diameter inlet, debit, dan massa jenis fluida dipertahankan konstan.
+
+Berdasarkan Persamaan (28), kecepatan pada bagian leher dapat dinyatakan sebagai fungsi diameter:
+\begin{equation}
+v_2(D_2) = \frac{4Q}{\pi D_2^2}
+\end{equation}
+Turunan pertama kecepatan terhadap diameter adalah:
+\begin{equation}
+\frac{dv_2}{dD_2} = -\frac{8Q}{\pi D_2^3}
+\end{equation}
+Nilai turunan yang negatif menunjukkan bahwa peningkatan diameter leher menyebabkan penurunan kecepatan fluida. Sebaliknya, pengurangan diameter menyebabkan peningkatan kecepatan aliran.
+
+Sensitivitas relatif kecepatan terhadap diameter dapat ditentukan menggunakan:
+\begin{equation}
+\frac{dv_2}{v_2} = -2\frac{dD_2}{D_2}
+\end{equation}
+Persamaan tersebut menunjukkan bahwa perubahan diameter sebesar $1\%$ secara pendekatan menghasilkan perubahan kecepatan sebesar $2\%$ dengan arah yang berlawanan.
+
+Analisis serupa dapat diterapkan pada perbedaan tekanan. Berdasarkan Persamaan (31), turunan perbedaan tekanan terhadap diameter leher adalah:
+\begin{equation}
+\frac{d(\Delta P)}{dD_2} = -\frac{32\rho Q^2}{\pi^2 D_2^5}
+\end{equation}
+Hasil tersebut menunjukkan bahwa peningkatan diameter leher menyebabkan penurunan perbedaan tekanan. Besarnya perubahan tekanan juga dipengaruhi oleh pangkat empat diameter dalam persamaan model.
+
+Untuk parameter penelitian ini, perbandingan diameter inlet dan leher adalah 2:1. Oleh karena itu, kecepatan pada leher menjadi empat kali kecepatan pada inlet. Hubungan tersebut memperlihatkan bahwa perubahan geometri memiliki pengaruh yang kuat terhadap distribusi kecepatan dan tekanan.
+
+Analisis sensitivitas ini juga memberikan penjelasan matematis terhadap pola pada Tabel III. Perubahan diameter tidak menghasilkan perubahan keluaran secara linear karena hubungan antara diameter, luas penampang, kecepatan, dan tekanan melibatkan fungsi berpangkat.
+
+\subsection{Evaluasi Karakteristik Aliran Menggunakan Bilangan Reynolds}
+
+Selain kecepatan dan tekanan, karakteristik aliran fluida dapat dianalisis menggunakan bilangan Reynolds. Bilangan Reynolds merupakan parameter tak berdimensi yang digunakan untuk memperkirakan perbandingan pengaruh gaya inersia terhadap gaya viskos dalam aliran fluida.
+
+Bilangan Reynolds untuk aliran di dalam pipa dinyatakan sebagai:
+\begin{equation}
+Re = \frac{\rho v D}{\mu}
+\end{equation}
+dengan $\rho$ merupakan massa jenis fluida, $v$ merupakan kecepatan rata-rata aliran, $D$ merupakan diameter bagian dalam pipa, dan $\mu$ merupakan viskositas dinamis fluida.
+
+Untuk memperkirakan karakteristik aliran air, digunakan asumsi viskositas dinamis sebesar $1{,}0 \times 10^{-3}\text{ Pa}\cdot\text{s}$. Nilai tersebut merupakan pendekatan untuk air pada temperatur sekitar suhu ruang.
+
+Pada bagian inlet, bilangan Reynolds dihitung menggunakan:
+\begin{equation}
+Re_1 = \frac{1000(0{,}397887)(0{,}04)}{1{,}0 \times 10^{-3}}
+\end{equation}
+\begin{equation}
+Re_1 \approx 15915
+\end{equation}
+Sementara itu, pada bagian leher diperoleh:
+\begin{equation}
+Re_2 = \frac{1000(1{,}591549)(0{,}02)}{1{,}0 \times 10^{-3}}
+\end{equation}
+\begin{equation}
+Re_2 \approx 31831
+\end{equation}
+Berdasarkan nilai tersebut, kedua bagian memiliki bilangan Reynolds yang lebih besar dari 4000. Dalam klasifikasi umum aliran internal pada pipa lurus, nilai tersebut berada pada rentang aliran turbulen.
+
+Hasil ini memberikan informasi penting mengenai batasan model yang digunakan. Meskipun perhitungan utama menggunakan persamaan Bernoulli ideal, karakteristik aliran pada kondisi aktual berpotensi melibatkan pengaruh turbulensi dan kehilangan energi.
+
+Oleh karena itu, hasil perhitungan dalam penelitian ini perlu dipahami sebagai pendekatan ideal untuk menjelaskan hubungan dasar antara geometri, kecepatan, dan tekanan. Penentuan karakteristik aliran aktual memerlukan analisis tambahan yang mempertimbangkan kondisi viskos dan geometri sistem secara lebih rinci.
+
+\subsection{Implikasi terhadap Sistem Pengukuran Debit}
+
+Hubungan antara perbedaan tekanan dan kecepatan pada pipa Venturi memiliki keterkaitan langsung dengan sistem instrumentasi pengukuran aliran. Salah satu penerapan prinsip ini adalah Venturi meter yang menggunakan perbedaan tekanan antara inlet dan leher sebagai dasar estimasi debit fluida.
+
+Dalam suatu sistem pengukuran, dua titik pengambilan tekanan dapat ditempatkan pada bagian inlet dan leher. Kedua titik tersebut dihubungkan dengan sensor tekanan diferensial untuk memperoleh nilai perbedaan tekanan.
+
+Nilai perbedaan tekanan yang terukur selanjutnya dapat digunakan untuk memperkirakan kecepatan dan debit aliran. Berdasarkan model ideal, hubungan kecepatan pada bagian leher terhadap perbedaan tekanan dapat dinyatakan sebagai:
+\begin{equation}
+v_2 = \sqrt{\frac{2\Delta P}{\rho [1 - (A_2/A_1)^2]}}
+\end{equation}
+Setelah kecepatan diperoleh, debit dapat dihitung menggunakan:
+\begin{equation}
+Q = A_2 v_2
+\end{equation}
+Dengan demikian, perubahan tekanan dapat dikonversi menjadi besaran debit melalui model matematis.
+
+Pada penerapan aktual, hasil pengukuran dapat dipengaruhi oleh karakteristik sensor, ketelitian pembacaan, perubahan temperatur fluida, serta kehilangan energi pada saluran. Oleh karena itu, sistem pengukuran memerlukan kalibrasi dan faktor koreksi yang sesuai dengan karakteristik perangkat.
+
+Hasil penelitian ini dapat digunakan sebagai dasar pemahaman mengenai hubungan antara perubahan geometri saluran dan respons tekanan yang menjadi prinsip kerja pengukuran debit tipe Venturi. Namun, model yang digunakan belum dapat menggantikan proses kalibrasi maupun pengujian perangkat pengukuran secara langsung.
+
+\subsection{Analisis Ketidakpastian dan Kebutuhan Validasi}
+
+Dalam penerapan perhitungan numerik, ketidakpastian parameter masukan dapat memengaruhi hasil keluaran. Parameter yang digunakan dalam penelitian ini meliputi diameter pipa, debit aliran, dan massa jenis fluida.
+
+Berdasarkan hubungan kecepatan terhadap debit dan diameter, yaitu:
+\begin{equation}
+v = \frac{4Q}{\pi D^2}
+\end{equation}
+ketidakpastian relatif kecepatan dapat diperkirakan menggunakan pendekatan propagasi ketidakpastian untuk variabel yang saling independen:
+\begin{equation}
+\frac{u_v}{v} \approx \sqrt{\left(\frac{u_Q}{Q}\right)^2 + \left(2\frac{u_D}{D}\right)^2}
+\end{equation}
+dengan $u_v$, $u_Q$, dan $u_D$ masing-masing merupakan ketidakpastian kecepatan, debit, dan diameter.
+
+Persamaan tersebut menunjukkan bahwa ketidakpastian diameter memberikan pengaruh dua kali lipat secara relatif terhadap kecepatan dalam pendekatan diferensial. Oleh karena itu, ketelitian pengukuran diameter menjadi salah satu faktor penting apabila model diterapkan pada perangkat fisik.
+
+Selain ketidakpastian parameter, validasi model juga diperlukan untuk mengevaluasi kesesuaian hasil numerik terhadap kondisi aktual. Validasi dapat dilakukan dengan membandingkan hasil perhitungan terhadap data eksperimen berupa pengukuran debit, tekanan inlet, dan tekanan pada bagian leher.
+
+Perbandingan tersebut dapat digunakan untuk mengetahui besarnya penyimpangan model ideal terhadap sistem nyata. Salah satu ukuran yang dapat digunakan adalah persentase kesalahan relatif:
+\begin{equation}
+E_r = \left|\frac{X_{\text{eksperimen}} - X_{\text{teori}}}{X_{\text{eksperimen}}}\right| \times 100\%
+\end{equation}
+dengan $X_{\text{eksperimen}}$ merupakan nilai hasil pengukuran dan $X_{\text{teori}}$ merupakan nilai hasil perhitungan.
+
+Pada penelitian ini, data eksperimen belum tersedia sehingga nilai kesalahan relatif belum dapat dihitung. Persamaan tersebut disertakan sebagai dasar evaluasi apabila penelitian dikembangkan melalui pengujian fisik pada tahap berikutnya.
+
+Dengan adanya analisis sensitivitas, bilangan Reynolds, serta evaluasi ketidakpastian, pembahasan tidak hanya menjelaskan hasil perhitungan, tetapi juga memperlihatkan faktor-faktor yang perlu diperhatikan ketika model Venturi diterapkan pada sistem instrumentasi dan pengukuran aliran.
+
+\subsection{Asumsi dan Keterbatasan Model}
+
+Model simulasi menggunakan asumsi fluida tidak termampatkan, aliran tunak, pipa horizontal, dan tidak adanya kehilangan energi akibat gesekan maupun turbulensi. Asumsi tersebut membuat persamaan kontinuitas dan Bernoulli dapat diterapkan dalam bentuk ideal.
+
+Namun, kondisi aliran pada sistem nyata dapat memiliki karakteristik yang lebih kompleks. Viskositas fluida menyebabkan adanya gesekan antara fluida dengan dinding pipa. Gesekan tersebut dapat menghasilkan kehilangan tekanan sepanjang saluran.
+
+Selain itu, perubahan geometri pada bagian penyempitan dan pelebaran dapat menimbulkan gangguan aliran, termasuk turbulensi dan pemisahan aliran. Kondisi tersebut dapat menyebabkan tekanan aktual berbeda dari nilai yang diprediksi oleh model ideal.
+
+Simulasi ini juga belum memperhitungkan koefisien kehilangan energi maupun faktor koreksi aliran. Oleh karena itu, hasil yang diperoleh lebih tepat digunakan untuk menjelaskan kecenderungan hubungan antara diameter, kecepatan, dan tekanan daripada memprediksi kondisi operasional sistem nyata secara langsung.
+
+Pengembangan model selanjutnya dapat dilakukan dengan memasukkan faktor viskositas, kehilangan energi, dan karakteristik aliran yang lebih realistis. Pendekatan tersebut dapat memberikan gambaran yang lebih mendekati kondisi aktual pada sistem perpipaan.
+
+\section{KESIMPULAN}
+
+Berdasarkan analisis teoretis dan simulasi numerik efek Venturi, dapat disimpulkan bahwa penyempitan luas penampang pipa menyebabkan peningkatan kecepatan aliran fluida ketika debit dipertahankan konstan. Berdasarkan parameter simulasi, luas penampang inlet sebesar $1{,}2566 \times 10^{-3}\text{ m}^2$, sedangkan luas penampang leher sebesar $3{,}1416 \times 10^{-4}\text{ m}^2$. Kecepatan fluida meningkat dari $0{,}3979\text{ m/s}$ pada inlet menjadi $1{,}5915\text{ m/s}$ pada bagian leher.
+
+Berdasarkan prinsip Bernoulli, peningkatan kecepatan fluida menyebabkan penurunan tekanan statis. Perbedaan tekanan ideal antara bagian inlet dan leher pipa diperoleh sebesar $1187{,}36\text{ Pa}$. Hasil tersebut menunjukkan hubungan antara penyempitan penampang, peningkatan kecepatan, dan penurunan tekanan pada fenomena Venturi.
+
+Simulasi numerik menggunakan Python memperlihatkan bahwa semakin kecil diameter leher pipa, semakin tinggi kecepatan fluida dan semakin besar perbedaan tekanan yang dihasilkan. Sebaliknya, peningkatan diameter leher menyebabkan kecepatan dan perbedaan tekanan menjadi lebih kecil.
+
+Secara keseluruhan, hasil perhitungan dan simulasi menunjukkan kesesuaian dengan persamaan kontinuitas dan prinsip Bernoulli dalam kondisi ideal. Model ini dapat digunakan untuk memahami karakteristik dasar efek Venturi, meskipun belum memperhitungkan pengaruh viskositas, gesekan, dan turbulensi yang dapat terjadi pada sistem nyata.
+
+\begin{thebibliography}{6}
+\bibitem{white} F. M. White, \textit{Fluid Mechanics}, 8th ed. New York: McGraw-Hill, 2016.
+\bibitem{munson} B. R. Munson, T. H. Okiishi, W. W. Huebsch, and A. P. Rothmayer, \textit{Fundamentals of Fluid Mechanics}, 7th ed. Hoboken: Wiley, 2013.
+\bibitem{fox} R. W. Fox, A. T. McDonald, and P. J. Pritchard, \textit{Introduction to Fluid Mechanics}, 8th ed. Hoboken: Wiley, 2011.
+\bibitem{tukimin} A. Tukimin, M. Zuber, and K. A. Ahmad, ``CFD analysis of flow through Venturi tube and its discharge coefficient,'' in \textit{IOP Conference Series: Materials Science and Engineering}, vol. 152, 012062, 2016. doi: 10.1088/1757-899X/152/1/012062.
+\bibitem{hutagalung} S. S. Hutagalung, ``Estimation optimal value of discharge coefficient in a Venturi tubes,'' in \textit{Journal of Physics: Conference Series}, vol. 1230, 012087, 2019. doi: 10.1088/1742-6596/1230/1/012087.
+\bibitem{tolentino} S. L. B. Tolentino Masgo, ``Experimental and numerical study of the pressure of the water flow in a Venturi tube,'' \textit{Ingenius}, no. 23, 2020. doi: 10.17163/ings.n23.2020.01.
+\end{thebibliography}
+
+\end{document}
